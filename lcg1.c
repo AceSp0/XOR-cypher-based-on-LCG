@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <stdlib.h>
+#include "polynomial_hash.h"
 
 
 int gcd(int a, int b){
@@ -40,31 +41,79 @@ int main(void){
 	printf("Xn = %d\nXn_1 = %d\n", Xn, Xn_1);
 
 	
-	unsigned char buffer[4096];
 
-	int len = 0;
-	
-	printf("Введите сообщение: ");
-	scanf("%4095[^\n]", buffer); //read all string untill \n
-	
-	while (buffer[len] != '\0'){
-		len++;
+	//read the file
+	char path[4096];
+	printf("Введите путь до файла: ");
+	scanf(" %4095[^\n]", path);
+
+	FILE *f = fopen(path, "rb"); //rb - read binary
+	if (f == NULL){
+		printf("Не удалось открыть файл!\n");
+		return 1;
 	}
+
+	fseek(f, 0, SEEK_END); //jump to the end of the file
+	long len = ftell(f); //knowing size of the file
+	rewind(f); //getting back to start of the file
+		   
 	
+	unsigned char buffer[len];
+
+	fread(buffer, 1, len, f);
+
+	unsigned char s[len]; //key_array
+	
+
+
+	//cyphering 
 	
 	unsigned char gamma;
 	for(int i = 0; i < len; ++i){
 		Xn_1 = (a * (unsigned long long)Xn_1 + c) % m;
 		gamma = ((unsigned long long)Xn_1 * 256) >> k; // " >>k" = "/m = 2^k"
 		buffer[i] = buffer[i] ^ gamma;
+		s[i] = gamma;
 	}
 
+	fclose(f);
 	
-	printf("Зашифрованный HEX: ");
+
+	//print key
+	printf("key: ");
 	for (int i = 0; i < len; ++i){
-		printf("%02X", buffer[i]);
+		printf("%02X", s[i]);
 	}
 	printf("\n");
+
+
+
+
+
+	//show hash_key
+	int q = 888887;
+	int p = 9973;
+	
+	unsigned long long hash_key = p_hash(s, len, p, q);
+	printf("hash key: %lld\n", hash_key);
+	
+
+
+
+	//save cyphered text
+	
+	printf("Куда сохранить вывод: ");
+	char out_path[4096];
+	scanf(" %4095[^\n]", out_path);
+
+	FILE *out = fopen(out_path, "wb"); //wb - write binary
+	if (out == NULL){
+		printf("Ошибка создания выходного файла!\n");
+		return 1;
+	}
+
+	fwrite(buffer, 1, len, out);
+	fclose(out);
 	
 	
 	return 0;
