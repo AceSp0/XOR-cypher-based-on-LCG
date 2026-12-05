@@ -16,7 +16,6 @@ int gcd(int a, int b){
 
 
 
-
 int main(void){
 	srand(time(NULL));
 
@@ -65,7 +64,6 @@ int main(void){
 	unsigned char s[len]; //key_array
 	
 
-
 	//cyphering 
 	
 	unsigned char gamma;
@@ -86,19 +84,15 @@ int main(void){
 	}
 	printf("\n");
 
-
-
-
-
+ 
 	//show hash_key
+	
 	int q = 888887;
 	int p = 9973;
 	
 	unsigned long long hash_key = p_hash(s, len, p, q);
 	printf("hash key: %lld\n", hash_key);
 	
-
-
 
 	//save cyphered text
 	
@@ -115,6 +109,35 @@ int main(void){
 	fwrite(buffer, 1, len, out);
 	fclose(out);
 	
+
+	//save hash
 	
+	printf("Куда сохранить хэш (hash.txt - по умолчанию): ");
+	char out_hash[4096] = {0};
+	scanf("%*c"); //remove last \n from buffer
+	scanf("%4095[^\n]", out_hash);
+	
+
+	const char *filename;
+	if (out_hash[0] == '\0'){
+		filename = "hash.txt";
+	}
+	
+	else{
+		filename = out_hash;
+	}
+
+
+	FILE *hash = fopen(filename, "wb");
+
+	if (hash == NULL){
+		printf("Ошибка создания файла с хэшем!\n");
+		return 1;
+	}
+
+	fwrite(&hash_key, sizeof(hash_key), 1, hash);
+	fclose(hash);
+	
+
 	return 0;
 }
